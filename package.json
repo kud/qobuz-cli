@@ -46,9 +46,9 @@
   "devDependencies": {
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
-    "tsup": "8.5.1",
+    "tsup": "9.0.0",
     "tsx": "4.23.15",
-    "typescript": "6.0.3",
-    "vitest": "4.1.9"
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   }
 }
