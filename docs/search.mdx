@@ -1,9 +1,9 @@
 ---
 title: "🔍 Search & metadata"
-description: "Search the catalogue and read album, artist, and track details"
+description: "Search the catalogue, read album, artist, and track details, and convert track links"
 ---
 
-These commands are read-only catalogue lookups. They print **IDs in the first column** — copy those IDs into `fav`, `playlist`, `open`, and `url` commands.
+These commands are read-only catalogue lookups and need a connected session (see **Authentication**). Lists print **IDs in the last column** — copy those IDs into `fav`, `playlist`, `open`, and `url` commands.
 
 > **ID types matter.** Album IDs are long **strings** (e.g. `0634904032432`); artist, track, and playlist IDs are **numbers**. The CLI accepts whatever you paste — just keep the right value with the right command.
 
@@ -12,20 +12,20 @@ These commands are read-only catalogue lookups. They print **IDs in the first co
 Searches albums, artists, and tracks in a single call. `--limit` caps results **per category** (default `10`).
 
 ```console
-$ qobuz search "radiohead" --limit 3
+$ qobuz search "radiohead" --limit 2
 
-Albums
-  0634904032432  Radiohead — OK Computer
-  0634904078160  Radiohead — In Rainbows
+💿  Albums
+  OK Computer  Radiohead  0634904032432
+  In Rainbows  Radiohead  0634904078160
 
-Artists
-  43840  Radiohead
+🎤  Artists
+  Radiohead  43840
 
-Tracks
-  33933680  Radiohead — Paranoid Android  3:50
+🎵  Tracks
+  Paranoid Android  Radiohead  3:50  33933680
 ```
 
-The leading value on each line is the ID you feed to other commands.
+The trailing value on each line is the ID you feed to other commands.
 
 ## 💿 `qobuz album <id>`
 
@@ -33,10 +33,11 @@ Album metadata. `<id>` is the album **string** id.
 
 ```console
 $ qobuz album 0634904032432
-OK Computer
-by Radiohead
-12 tracks · released 1997-05-21 · Hi-Res
-open: https://open.qobuz.com/album/0634904032432
+
+💿  OK Computer
+  by Radiohead
+  12 tracks · released 1997-05-21 · Hi-Res
+  ↗ https://open.qobuz.com/album/0634904032432
 ```
 
 The `Hi-Res` marker only appears when the album is available in Hi-Res.
@@ -47,9 +48,10 @@ Artist metadata. `<id>` is the artist **number**.
 
 ```console
 $ qobuz artist 43840
-Radiohead
-30 albums
-open: https://open.qobuz.com/artist/43840
+
+🎤  Radiohead
+  30 albums
+  ↗ https://open.qobuz.com/artist/43840
 ```
 
 ## 🎵 `qobuz track <id>`
@@ -58,10 +60,11 @@ Track metadata, including its album and performing artist. `<id>` is the track *
 
 ```console
 $ qobuz track 33933680
-Paranoid Android
-by Radiohead · OK Computer
-3:50 · Hi-Res
-open: https://open.qobuz.com/track/33933680
+
+🎵  Paranoid Android
+  by Radiohead · OK Computer
+  3:50 · Hi-Res
+  ↗ https://open.qobuz.com/track/33933680
 ```
 
 ## 🧭 `qobuz similar <artistId>`
@@ -70,9 +73,30 @@ Lists artists similar to the given one — a quick way to branch out from someth
 
 ```console
 $ qobuz similar 43840
-  2070   Thom Yorke
-  26390  Atoms for Peace
-  17763  Portishead
+
+🎤  Similar artists
+  Thom Yorke       2070
+  Atoms for Peace  26390
+  Portishead       17763
 ```
 
-Each line is `id  name`; feed an id straight back into `qobuz artist` or `qobuz open artist`.
+Each line is `name  id`; feed an id straight back into `qobuz artist` or `qobuz open artist`.
+
+## 🔁 `qobuz convert <url>`
+
+Converts a **track** link between Qobuz and other services, in either direction. Albums, playlists, and artists are not converted.
+
+**From Spotify or YouTube Music to Qobuz.** The CLI reads the source track's title and artist, looks up its ISRC on Deezer, and searches Qobuz. The result is marked `exact match (ISRC)` or `approximate match`; if nothing is close enough, it prints `No Qobuz match found.` and exits non-zero.
+
+**From Qobuz to elsewhere.** It prints search links for YouTube Music and Spotify, plus a direct Deezer link when the ISRC matches there:
+
+```console
+$ qobuz convert https://open.qobuz.com/track/33933680
+
+🎵  Paranoid Android
+  by Radiohead
+
+Find elsewhere
+  YouTube Music  ↗ https://music.youtube.com/search?q=Radiohead%20Paranoid%20Android
+  Spotify        ↗ https://open.spotify.com/search/Radiohead%20Paranoid%20Android
+```

@@ -3,7 +3,9 @@ title: "🔐 Authentication"
 description: "Connect your Qobuz account with a browser session token, stored in the macOS Keychain"
 ---
 
-Qobuz defends password login with captchas and IP-flagging, so `qobuz-cli` never asks for your password. Instead it borrows the **`user_auth_token`** that your logged-in browser already holds, validates it, and stores it in the macOS Keychain. Every other command reuses that stored session.
+Qobuz defends password login with captchas and IP-flagging, so `qobuz-cli` never asks for your password. Instead it borrows the **`user_auth_token`** that your logged-in browser already holds, validates it, and stores it in the macOS Keychain. Every command that talks to your account reuses that stored session.
+
+Signing in needs macOS: the session is written and read with the Keychain's `security` command, so on other platforms it cannot be saved.
 
 ## 🔑 `qobuz login`
 
@@ -36,7 +38,7 @@ If validation fails (`✗ …`), the token was rejected — grab a fresh one fro
 
 ## 🌐 `qobuz login --browser`
 
-An opt-in, assisted variant of the same flow. It opens a real, headed Chromium window on [play.qobuz.com/login](https://play.qobuz.com/login); you sign in there as usual, captcha included. The CLI watches the requests the web player makes and takes the first `X-User-Auth-Token` header it sees (and `X-App-Id` alongside it, otherwise the scraped default), falling back to a `user_auth_token` held in the page's localStorage. The token then goes through the same validation and Keychain save as the paste flow, and the window is closed. The password is entered only into Qobuz's page and never passes through the CLI.
+An opt-in, assisted variant of the same flow. It opens a real, headed Chromium window on [play.qobuz.com/login](https://play.qobuz.com/login); you sign in there as usual, captcha included. The CLI watches the requests the web player makes and takes the first `X-User-Auth-Token` header it sees (and `X-App-Id` alongside it, otherwise the scraped default), falling back to a `user_auth_token` held in the page's localStorage. The window then closes, and the token goes through the same validation and Keychain save as the paste flow. The password is entered only into Qobuz's page and never passes through the CLI.
 
 Playwright is an optional peer dependency, so a plain install does not pull it in. Install it once to use this flag:
 
@@ -48,7 +50,7 @@ If Playwright is missing, `--browser` prints that command and exits non-zero. If
 
 ## 🚪 `qobuz logout`
 
-Clears the stored session from the Keychain. The next command will require `qobuz login` again.
+Clears the stored session from the Keychain. Commands that talk to your account will require `qobuz login` again.
 
 ```console
 $ qobuz logout
