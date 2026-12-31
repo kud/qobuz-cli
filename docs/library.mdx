@@ -3,18 +3,20 @@ title: "📚 Library"
 description: "Manage your Qobuz favourites and playlists from the terminal"
 ---
 
-These commands read and write your account: favourites (albums, artists, tracks) and full playlist management. They need a connected session (see **Authentication**).
+The `fav` and `playlist` commands read and write your account: favourites (albums, artists, tracks) and playlist management. They need a connected session (see **Authentication**). `stats` reads a local file instead and needs none.
 
 ## ⭐ Favourites — `qobuz fav`
 
 ### `qobuz fav list [--type albums|artists|tracks]`
 
-Lists your favourites. `--type` selects the category (default `albums`).
+Lists up to 50 of your favourites. `--type` selects the category (default `albums`).
 
 ```console
 $ qobuz fav list --type albums
-  0634904032432  Radiohead — OK Computer
-  0060253764352  Aphex Twin — Selected Ambient Works
+
+💿  Albums
+  OK Computer             Radiohead   0634904032432
+  Selected Ambient Works  Aphex Twin  0060253764352
 ```
 
 ### `qobuz fav add <type> <id>`
@@ -39,23 +41,27 @@ $ qobuz fav remove albums 0634904032432
 
 ### `qobuz playlist list`
 
-Your playlists, with track counts.
+Up to 50 of your playlists, with track counts and ids.
 
 ```console
 $ qobuz playlist list
-  65996412  Focus       (24 tracks)
-  65996501  Late nights (11 tracks)
+
+📝  Playlists
+  Focus        24 tracks  65996412
+  Late nights  11 tracks  65996501
 ```
 
 ### `qobuz playlist show <id>`
 
-A single playlist's name, description, and a deep link. `<id>` is the playlist **number**.
+A single playlist's name, track count, description, and a deep link. `<id>` is the playlist **number**.
 
 ```console
 $ qobuz playlist show 65996412
-Focus  (24 tracks)
-Instrumental, no lyrics.
-open: https://open.qobuz.com/playlist/65996412
+
+📝  Focus
+  24 tracks
+  Instrumental, no lyrics.
+  ↗ https://open.qobuz.com/playlist/65996412
 ```
 
 ### `qobuz playlist create <name> [--public]`
@@ -79,6 +85,15 @@ $ qobuz playlist add 65996412 33933680
 ✓ added track 33933680 to playlist 65996412
 ```
 
+### `qobuz playlist edit <id> <description>`
+
+Replaces a playlist's description. Quote it if it contains spaces.
+
+```console
+$ qobuz playlist edit 65996412 "Instrumental, no lyrics."
+✓ updated description for playlist 65996412
+```
+
 ### `qobuz playlist remove <id>`
 
 > **⚠️ This deletes the entire playlist — not a track within it.** There is no "remove a track from a playlist" command in the CLI today; `remove` maps to deleting the whole playlist. Double-check the id before running it.
@@ -93,28 +108,28 @@ $ qobuz playlist remove 65996412
 Analytics about your library, computed from the Qobuz **desktop app's** local database — no account call, no auth. macOS only.
 
 ```console
-$ qobuz stats --limit 6
-Collection: 543 albums · 401 artists · 699 offline tracks · 3055 saved tracks
+$ qobuz stats --limit 2
+📊  Collection  543 albums · 401 artists · 699 offline · 3,055 saved
 
-Quality (offline tracks)
-  16-bit  507  72.5%
-  24-bit  192  27.5%
+🎚️  Quality · offline tracks
+  16-bit  ███████████████         507  72.5%
+  24-bit  ██████                  192  27.5%
 
-Top genres
-  Rock                 585
-  Alternative & Indie  576
-  Metal                484
-  …
+🎸  Top genres
+  Rock                 ██████████████████████  585
+  Alternative & Indie  █████████████████████▋  576
 
-Top artists (by albums)
-  In Flames          10
-  Killswitch Engage  8
-  …
+🎤  Top artists · by albums
+  In Flames          ██████████████████████  10
+  Killswitch Engage  █████████████████▋       8
 
-Added recently
-  2026-06  51
-  2026-05  66
-  …
+🏷️  Top labels
+  Nuclear Blast       ██████████████████████  120
+  Roadrunner Records  █████████████████▋       96
+
+📅  Added recently
+  2026-06  █████████████████       51
+  2026-05  ██████████████████████  66
 ```
 
-`--limit` caps each breakdown (default `10`). Quality and top-artists come from your **offline/downloaded** tracks; genres and labels from your broader **saved** library. If the Qobuz desktop app isn't installed, it prints `No Qobuz library found`.
+`--limit` caps the genre, artist, and label breakdowns (default `10`); **Added recently** shows up to 12 months. Quality, top artists, and recent additions come from your **offline/downloaded** library; genres and labels from your broader **saved** library. It reads the database with the `sqlite3` command. If the Qobuz desktop app isn't installed, it prints `No Qobuz library found`.

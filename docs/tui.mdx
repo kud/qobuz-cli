@@ -1,0 +1,43 @@
+---
+title: "🖥️ Terminal UI"
+description: "The full-screen interface: views, key bindings, and requirements"
+---
+
+Run `qobuz` with no arguments, or `qobuz tui`, to open the interactive full-screen interface — "Raycast in the terminal". Type to search, move with the arrow keys, drill into an item, act on it.
+
+It needs an interactive terminal (TTY) and a connected session (see **Authentication**). Without a session it shows `Not logged in.` and asks you to run `qobuz login`. The session is kept in the macOS Keychain, so the interface is usable on macOS only.
+
+## 🗂️ Views
+
+| View                | What it shows                                                              |
+| ------------------- | -------------------------------------------------------------------------- |
+| **Home**            | Palette — Search, Favourites, Playlists, Now Playing                       |
+| **Search**          | Live results sectioned into Tracks, Albums, Artists (debounced, ≥ 2 chars) |
+| **Favourites**      | Your favourite tracks, albums, and artists (up to 50 of each)              |
+| **Playlists**       | Playlist list → tracklist (read-only, up to 50 playlists and 100 tracks)   |
+| **Detail — Track**  | Title, artist, album, duration, Hi-Res flag                                |
+| **Detail — Album**  | Title, artist, release date, genre, track count, Hi-Res flag               |
+| **Detail — Artist** | Album count and a navigable list of similar artists                        |
+| **Convert**         | Qobuz track → YouTube Music and Spotify searches, plus Deezer when matched |
+| **Now Playing**     | The track currently playing, refreshed every three seconds                 |
+
+In **Convert**, <kbd>↵</kbd> opens the highlighted link. The Deezer link appears only when the track's ISRC matches one there.
+
+## ⌨️ Key bindings
+
+| Key                    | Action                                                         |
+| ---------------------- | -------------------------------------------------------------- |
+| type                   | Search (in the Search view)                                    |
+| `↑` / `↓` or `j` / `k` | Move through a list (arrows only in the Search view)           |
+| `↵`                    | Open / drill into the item                                     |
+| `Esc` or `Backspace`   | Back (quit from Home)                                          |
+| `q` or `Ctrl+C`        | Quit                                                           |
+| `o`                    | Open the item's `open.qobuz.com` link (Detail and Now Playing) |
+| `c`                    | Convert the track to links on other services (Track detail)    |
+| `space`                | Toggle play / pause (macOS only)                               |
+| `n`                    | Next track (macOS only)                                        |
+| `p`                    | Previous track (macOS only)                                    |
+
+While you are typing in the Search view, letters, `space`, and `Backspace` edit the query; `Esc` goes back and `Ctrl+C` quits.
+
+The playback keys send real media keys, so they need the same Accessibility permission as the playback commands (see **Playback & opening**). Without it, they do nothing in this interface.

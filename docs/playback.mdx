@@ -7,7 +7,7 @@ description: "Open items in the Qobuz app via deep links, and control the active
 
 ## 🔗 Deep links — `open` and `url`
 
-Both take a `<type>` (`album`, `track`, `playlist`, or `artist`) and an `<id>`, and build an `open.qobuz.com` link.
+Both take a `<type>` (`album`, `track`, `playlist`, or `artist`) and an `<id>`, and need a connected session (see **Authentication**). `url` builds a shareable `https://open.qobuz.com` link; `open` builds a `qobuzapp://` link that targets the desktop app.
 
 ### `qobuz url [type] [id]` (alias `copy-url`)
 
@@ -27,7 +27,7 @@ $ qobuz url album 0634904032432
 ✓ copied https://open.qobuz.com/album/0634904032432
 ```
 
-`copy-url` is an alias for the same command. Without `pbcopy` (non-macOS) it falls back to printing the bare link to stdout, so it still composes in a pipe.
+`copy-url` is an alias for the same command. If `pbcopy` is unavailable, it falls back to printing the bare link to stdout.
 
 **Scripting — `--plain`.** Pass `--plain` to print just the URL to stdout and skip the clipboard entirely. Works in both modes:
 
@@ -38,18 +38,32 @@ https://open.qobuz.com/track/284254940
 $ NOW=$(qobuz url --plain)        # capture the playing track's URL in a script
 ```
 
-> **How "current track" works.** macOS now-playing is a dead end for Qobuz — the app never registers with it (so Control Center sticks on Spotify/Apple Music). Instead, the CLI reads Qobuz's own queue state at `~/Library/Application Support/Qobuz/player-0.json` and takes `items[currentIndex]`. If the app isn't open and playing, you'll get `Nothing playing — couldn't read Qobuz's current track.`
+> **How "current track" works.** macOS now-playing is a dead end for Qobuz — the app never registers with it (so Control Center sticks on Spotify/Apple Music). Instead, the CLI reads Qobuz's own queue state at `~/Library/Application Support/Qobuz/player-0.json` and takes the entry at `currentIndex` (from the shuffled list when shuffle is on). If the app isn't open and playing, you'll get `Nothing playing — couldn't read Qobuz's current track.`
 
 ### `qobuz open <type> <id>`
 
-Opens the item in the Qobuz app (falls back to the web player if the app isn't installed).
+Opens the item in the Qobuz app through its `qobuzapp://` link. There is no web fallback: without the app installed, nothing opens.
 
 ```console
 $ qobuz open album 0634904032432
-opening https://open.qobuz.com/album/0634904032432
+opening qobuzapp://album/0634904032432
 ```
 
 An unrecognised `<type>` exits non-zero with `type must be one of: album, track, playlist, artist`.
+
+## 🎧 `qobuz now-playing` (alias `np`)
+
+Shows the title, artist, album, duration, and link of the current track, read from the same state file as `qobuz url`. It needs a connected session, and prints `Nothing playing in Qobuz.` with a non-zero exit when there is no track to read.
+
+```console
+$ qobuz now-playing
+
+🎵  Paranoid Android
+  by Radiohead
+  OK Computer
+  3:50
+  ↗ https://open.qobuz.com/track/33933680
+```
 
 ## ⏯️ Media keys — `play`, `next`, `previous`, `forward`, `rewind`
 
@@ -67,8 +81,10 @@ $ qobuz rewind     # rewind within the current track  (alias: rew)
 
 ### 🍏 macOS only + Accessibility permission
 
-Playback control is **macOS-only** and posts HID events through a tiny Swift helper bundled with the package (compiled on first use via `swiftc`). For the events to take effect, your **terminal app must be granted Accessibility permission**:
+Playback control is **macOS-only** and posts HID events through a tiny Swift helper bundled with the package (compiled on first use via `swiftc`, into the system's temporary directory). For the events to take effect, your **terminal app must be granted Accessibility permission**:
 
 > **System Settings → Privacy & Security → Accessibility** → enable your terminal (Terminal, iTerm, Ghostty, …).
 
-The spawned helper inherits the terminal's permission. Without it, the command exits cleanly but **nothing happens** — if a key seems to do nothing, this is almost always why. (Compilation needs the Xcode command-line tools: `xcode-select --install`.)
+The spawned helper inherits the terminal's permission. Without it, the command prints `not authorized — grant your terminal Accessibility access…` and exits non-zero. (Compilation needs the Xcode command-line tools: `xcode-select --install`.)
+
+The same keys drive `space`, `n`, and `p` in the **Terminal UI**.

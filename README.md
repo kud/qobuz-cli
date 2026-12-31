@@ -12,7 +12,7 @@
 
 ## Features
 
-- **Interactive TUI** — full-screen terminal UI (Ink/React): type to search, arrow-key navigate, drill into detail, act. Launched with bare `qobuz` or `qobuz tui`. Works on macOS and Linux.
+- **Interactive TUI** — full-screen terminal UI (Ink/React): type to search, arrow-key navigate, drill into detail, act. Launched with bare `qobuz` or `qobuz tui`.
 - **Fast search & metadata** — search albums, tracks, and artists; inspect album, artist, and track details.
 - **Library & playlists** — list, add, and remove favourites; list, show, create, and edit playlists.
 - **Collection stats** — `qobuz stats` shows your genre mix, hi-res ratio, and top artists/labels from the local desktop library.
@@ -26,68 +26,26 @@
 npm install -g @kud/qobuz-cli
 ```
 
-## TUI mode
+## Login
 
-Run `qobuz` (no arguments) or `qobuz tui` to open the interactive full-screen interface — "Raycast in the terminal". The TUI requires an interactive terminal (TTY) and works on both macOS and Linux.
+```sh
+qobuz login             # paste a session token from your logged-in browser
+qobuz login --browser   # or sign in through a browser window (needs Playwright)
+```
 
-### Views
-
-| View                | What it shows                                                              |
-| ------------------- | -------------------------------------------------------------------------- |
-| **Home**            | Palette — Search, Favourites, Playlists, Now Playing                       |
-| **Search**          | Live results sectioned into Tracks, Albums, Artists (debounced, ≥ 2 chars) |
-| **Favourites**      | Your starred tracks                                                        |
-| **Playlists**       | Playlist list → Tracklist (read-only)                                      |
-| **Detail — Track**  | Title, artist, album, duration, Hi-Res flag                                |
-| **Detail — Album**  | Title, artist, release date, genre, track count, Hi-Res flag               |
-| **Detail — Artist** | Album count + navigable similar-artists list                               |
-| **Convert**         | Qobuz track → Deezer / Spotify / YouTube links                             |
-| **Now Playing**     | Currently playing track info                                               |
-
-### Keybindings
-
-| Key                    | Action                                          |
-| ---------------------- | ----------------------------------------------- |
-| type                   | Search (in Search view)                         |
-| `↑` / `↓` or `j` / `k` | Navigate list                                   |
-| `↵`                    | Open / drill into item                          |
-| `Esc` or `Backspace`   | Back (quit from root)                           |
-| `q`                    | Quit                                            |
-| `o`                    | Open current item in Qobuz app (Detail views)   |
-| `c`                    | Convert track to streaming links (Track detail) |
-| `space`                | Toggle play/pause (macOS only)                  |
-| `n`                    | Next track (macOS only)                         |
-| `p`                    | Previous track (macOS only)                     |
+Signing in needs macOS, as the session is stored in the Keychain.
 
 ## Usage
 
 ```console
-$ qobuz                            # open interactive TUI
-$ qobuz tui                        # same — explicit subcommand
-$ qobuz login                      # connect (opens browser, paste app_id + token)
-$ qobuz login --browser            # connect by signing in; token captured automatically
-$ qobuz search "radiohead"
-$ qobuz album 0634904032432
-$ qobuz fav list
-$ qobuz playlist create "Focus"
-$ qobuz stats                      # collection analytics from the desktop library
-$ qobuz play                       # toggle play/pause in Qobuz
-$ qobuz next                       # skip track (also: previous, forward, rewind)
-$ qobuz open album 0634904032432   # open in the Qobuz app
-$ qobuz url                        # copy the currently-playing track's link
-$ qobuz url album 0634904032432    # copy a specific item's deep link
-$ qobuz url --plain                # print the bare URL (no clipboard) for scripting
-$ qobuz convert <track-url>        # convert a Qobuz track URL to streaming links
-$ qobuz now-playing                # show the currently-playing track (alias: np)
+$ qobuz                             # open the interactive TUI
+$ qobuz search "radiohead"          # find albums, artists, and tracks
+$ qobuz open album 0634904032432    # open one in the Qobuz app
 ```
 
-Full command set: `tui`, `login`, `logout`, `search`, `album`, `artist`, `track`, `similar`, `fav` (list/add/remove), `playlist` (list/show/create/add/remove), `convert`, `now-playing` / `np`, `stats`, `url` / `copy-url`, `open`, `play`, `next`, `previous` / `prev`, `forward` / `ff`, `rewind` / `rew`.
+📚 **Full documentation → [qobuz-cli/docs](https://kud.io/projects/qobuz-cli/docs)**
 
-> **macOS note** — playback commands (`play`, `next`, `previous`, `forward`, `rewind`) and TUI playback keys (`space`, `n`, `p`) use real media keys and require Accessibility permission granted to your terminal. The first playback command compiles a small Swift helper via `swiftc`.
-
-### Assisted login (`--browser`)
-
-`qobuz login --browser` opens a real, visible Chromium window on play.qobuz.com/login and lets you sign in there exactly as you would normally. Once you are in, the CLI captures the session token the web player sends (the `X-User-Auth-Token` request header, with the player's localStorage as a fallback), validates it and saves it to the Keychain just like the paste flow, then closes the window. Your password is typed into Qobuz's own page and never passes through, or is stored by, the CLI. Playwright is an optional peer dependency and is not installed by default; `--browser` prints the install command (`npm install -g playwright && npx playwright install chromium`) if it is missing. If no token appears within five minutes, plain `qobuz login` remains available.
+<!-- landing:skip -->
 
 ## Development
 
@@ -101,7 +59,8 @@ npm run build
 npm run typecheck
 ```
 
-📚 **Full documentation → [qobuz-cli/docs](https://kud.io/projects/qobuz-cli/docs)**
+<!-- landing:/skip -->
+
 ## Disclaimer
 
 This is an independent, unofficial project — not affiliated with, endorsed by, or sponsored by Qobuz. "Qobuz", the Qobuz logo, and any icons derived from it are trademarks of Qobuz Music, used here only to indicate compatibility.
